@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <title>Playlist</title>
+</head>
+<body>
+
+  <div x-data="playlistApp()" x-init="init()">
+
+    <!-- Header -->
+    <header class="header-app text-white text-center py-4 mb-4">
+      <h1 class="mb-1">Playlist</h1>
+      <p class="mb-0 header-sous-titre">Voici mes musiques</p>
+    </header>
+
+    <main class="container pb-5">
+
+      <!-- Graphiques -->
+      <div class="row g-4 mb-4">
+        <div class="col-12 col-lg-7">
+          <div class="card carte-graphique h-100">
+            <div class="card-header">Top 10 des Artistes</div>
+            <div class="card-body">
+              <canvas id="chartArtistes" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-5">
+          <div class="card carte-graphique h-100">
+            <div class="card-header">Répartition des Genres</div>
+            <div class="card-body">
+              <canvas id="chartGenres" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liste des morceaux -->
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span>Liste des Morceaux</span>
+          <div class="boite-recherche">
+            <label for="recherche" class="visually-hidden">Rechercher un morceau ou un artiste</label>
+            <input
+              type="search"
+              id="recherche"
+              class="form-control form-control-sm"
+              placeholder="Rechercher..."
+              x-model="recherche"
+              aria-label="Rechercher un morceau ou un artiste">
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Titre</th>
+                  <th scope="col">Artiste</th>
+                  <th scope="col" class="d-none d-md-table-cell">Album</th>
+                  <th scope="col" class="text-end">Détails</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="morceau in morceauxFiltres" :key="morceau.id">
+                  <tr>
+                    <td x-text="morceau.name"></td>
+                    <td x-text="nomsArtistes(morceau)"></td>
+                    <td class="d-none d-md-table-cell" x-text="morceau.album.name"></td>
+                    <td class="text-end">
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        @click="ouvrirDetail(morceau)"
+                        :aria-label="'Voir les détails de ' + morceau.name">
+                        Détails
+                      </button>
+                    </td>
+                  </tr>
+                </template>
+                <tr x-show="morceauxFiltres.length === 0">
+                  <td colspan="4" class="text-center text-muted py-4">Aucun morceau ne correspond à la recherche.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Albums populaires -->
+      <div class="card">
+        <div class="card-header">Albums Populaires</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <template x-for="album in albumsPopulaires" :key="album.id">
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="carte-album">
+                  <img :src="album.cover" :alt="'Pochette de l\'album ' + album.name" class="pochette-album">
+                  <p class="titre-album mb-0" x-text="album.name"></p>
+                  <p class="artiste-album text-muted mb-0" x-text="album.artiste"></p>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="text-center text-muted py-3 small">
+      Yanis Beurivé | MMI1 B1
+    </footer>
+
+    <!-- Modal détail morceau -->
+    <div
+      class="modal fade"
+      id="modalDetail"
+      tabindex="-1"
+      aria-labelledby="modalDetailLabel"
+      aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" x-show="morceauActif" x-cloak>
+          <template x-if="morceauActif">
+            <div>
+              <div class="modal-header">
+                <h5 class="modal-title" id="modalDetailLabel">Détails du morceau</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+              </div>
+              <div class="modal-body">
+                <div class="row g-3">
+                  <div class="col-md-4 text-center">
+                    <img :src="morceauActif.album.images[2].url" :alt="'Pochette de ' + morceauActif.album.name" class="img-fluid rounded couverture-modal mb-2">
+                    <audio
+                      x-show="morceauActif.preview_url"
+                      :src="morceauActif.preview_url"
+                      controls
+                      class="w-100"
+                      preload="none">
+                      Votre navigateur ne supporte pas la lecture audio.
+                    </audio>
+                  </div>
+                  <div class="col-md-8">
+                    <h4 x-text="morceauActif.name"></h4>
+
+                    <dl class="row small mt-3">
+                      <dt class="col-5">Numéro de piste</dt>
+                      <dd class="col-7" x-text="morceauActif.track_number"></dd>
+
+                      <dt class="col-5">Durée</dt>
+                      <dd class="col-7" x-text="formatDuree(morceauActif.duration_ms)"></dd>
+
+                      <dt class="col-5">Popularité</dt>
+                      <dd class="col-7">
+                        <div class="progress" role="progressbar" :aria-valuenow="morceauActif.popularity" aria-valuemin="0" aria-valuemax="100" :aria-label="'Popularité : ' + morceauActif.popularity + ' sur 100'">
+                          <div class="progress-bar" :style="'width: ' + morceauActif.popularity + '%'" x-text="morceauActif.popularity + '/100'"></div>
+                        </div>
+                      </dd>
+
+                      <dt class="col-5">Explicite</dt>
+                      <dd class="col-7">
+                        <span class="badge" :class="morceauActif.explicit ? 'text-bg-danger' : 'text-bg-secondary'" x-text="morceauActif.explicit ? 'Oui' : 'Non'"></span>
+                      </dd>
+                    </dl>
+
+                    <h6 class="mt-3">Artistes</h6>
+                    <ul class="list-unstyled">
+                      <template x-for="artiste in morceauActif.artists" :key="artiste.id">
+                        <li class="d-flex align-items-center gap-2 mb-2">
+                          <img :src="artiste.images[0].url" :alt="artiste.name" class="vignette-artiste">
+                          <span>
+                            <span x-text="artiste.name"></span>
+                            <span class="text-muted small d-block" x-text="formatFollowers(artiste.followers.total) + ' followers'"></span>
+                          </span>
+                        </li>
+                      </template>
+                    </ul>
+
+                    <h6 class="mt-3">Genres</h6>
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                      <template x-for="genre in genresDuMorceau(morceauActif)" :key="genre">
+                        <span class="badge text-bg-primary" x-text="genre"></span>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                <a
+                  class="btn btn-success"
+                  :href="'https://www.deezer.com/track/' + morceauActif.id"
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  Écouter sur Deezer
+                </a>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

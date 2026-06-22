@@ -1,0 +1,96 @@
+[x-cloak] {
+  display: none !important;
+}
+
+body {
+  background-color: #aaa9a6;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.header-app {
+  background: linear-gradient(135deg, #1c56cb, #3d78dc);
+  padding: 24px 0;
+}
+
+.header-sous-titre {
+  opacity: 0.88;
+  font-size: 15px;
+  margin-top: 8px;
+}
+
+.card-header {
+  background-color: #dad9d9;
+  font-weight: 600; 
+  font-size: 16px;
+}
+
+.carte-graphique canvas {
+  max-height: 260px;
+}
+
+.boite-recherche {
+  width: 240px;
+  max-width: 100%;
+}
+
+.carte-album {
+  text-align: center;
+  padding: 10px 0;
+}
+
+.pochette-album {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.titre-album {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artiste-album {
+  font-size: 12px;
+  color: #6c757d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.couverture-modal {
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.vignette-artiste {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.btn-success {
+  background-color: #A238FF;
+}
+
+.btn-success:hover {
+  background-color: rgb(110, 27, 187);
+}
+
+/* Focus visible pour l'accessibilité (WCAG) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #2f6fed;
+  outline-offset: 2px;
+}
